@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Wander — Explore India</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --terra:#C4622D;
+  --terra-l:#E8845A;
+  --terra-d:#8B3A15;
+  --cream:#FAF6F0;
+  --cream-d:#F0E8DC;
+  --ink:#1A1208;
+  --ink-m:#3D2C1A;
+  --muted:#8A7060;
+  --white:#FFFFFF;
+  --border:rgba(196,98,45,0.15);
+  --fd:'Playfair Display',Georgia,serif;
+  --fb:'DM Sans',sans-serif;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+}
+
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--fb);background:var(--cream);color:var(--ink);overflow-x:hidden;line-height:1.7}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+button{cursor:pointer;font-family:var(--fb);border:none;background:none}
+.container{width:100%;max-width:480px;margin:0 auto;padding:0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ── NAVBAR ── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 1rem;
+  transition:background .3s var(--ease),box-shadow .3s var(--ease);
+}
+.nav.scrolled{background:var(--cream);box-shadow:0 2px 16px rgba(26,18,8,.08)}
+.nav.scrolled .nav__logo{color:var(--terra)}
+.nav.scrolled .nav__ham span{background:var(--ink)}
+.nav__logo{font-family:var(--fd);font-size:1.5rem;font-weight:900;color:#fff;letter-spacing:-.02em;transition:color .3s}
+.nav__ham{display:flex;flex-direction:column;gap:5px;padding:6px;z-index:210}
+.nav__ham span{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:.3s var(--ease)}
+.nav__ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg);background:var(--ink)}
+.nav__ham.open span:nth-child(2){opacity:0}
+.nav__ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);background:var(--ink)}
+
+/* ── MOBILE MENU ── */
+.mobile-menu{
+  position:fixed;inset:0;background:var(--cream);z-index:205;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+  transform:translateX(100%);transition:transform .4s var(--ease);
+}
+.mobile-menu.open{transform:translateX(0)}
+.mobile-menu a{font-family:var(--fd);font-size:2.2rem;font-weight:900;color:var(--ink)}
+.mobile-menu a:active{color:var(--terra)}
+
+/* ── HERO ── */
+.hero{
+  position:relative;min-height:100svh;
+  display:flex;align-items:flex-end;padding-bottom:5rem;overflow:hidden;
+}
+.hero__bg{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(to bottom,rgba(26,18,8,.25) 0%,rgba(26,18,8,.75) 100%),
+    url('https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800&q=75') center/cover no-repeat;
+  animation:hzoom 12s ease-out forwards;
+}
+@keyframes hzoom{from{transform:scale(1.06)}to{transform:scale(1)}}
+.hero__content{position:relative;z-index:2;padding:0 1.25rem;animation:hfade .9s .3s both}
+@keyframes hfade{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.hero__eye{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:.4rem}
+.hero__title{font-family:var(--fd);font-size:clamp(3rem,14vw,4.5rem);font-weight:900;color:#fff;line-height:1;margin-bottom:.75rem}
+.hero__title em{font-style:italic;color:var(--terra-l)}
+.hero__sub{color:rgba(255,255,255,.8);font-size:.9rem;max-width:280px;margin-bottom:1.5rem}
+.hero__btns{display:flex;gap:.6rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:.7rem 1.5rem;border-radius:50px;font-size:.875rem;font-weight:500;transition:.3s var(--ease);min-height:46px;white-space:nowrap}
+.btn-p{background:var(--terra);color:#fff}
+.btn-p:active{background:var(--terra-d);transform:scale(.97)}
+.btn-g{border:2px solid rgba(255,255,255,.65);color:#fff}
+.btn-g:active{background:rgba(255,255,255,.15)}
+
+/* ── SEARCH ── */
+.search-wrap{
+  background:var(--white);padding:.9rem 1rem;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 10px rgba(26,18,8,.05);
+}
+.search-form{
+  display:flex;align-items:center;gap:.5rem;
+  border:2px solid var(--border);border-radius:50px;
+  padding:.4rem .9rem;background:var(--cream);
+  transition:border-color .3s;
+}
+.search-form:focus-within{border-color:var(--terra)}
+.search-input{flex:1;border:none;background:none;font-family:var(--fb);font-size:.9rem;color:var(--ink);outline:none;min-height:36px}
+.search-input::placeholder{color:var(--muted)}
+.search-btn{color:var(--terra);display:flex;align-items:center}
+.search-results{margin-top:.5rem}
+.s-item{padding:.5rem .75rem;border-radius:8px;cursor:pointer;font-size:.875rem;color:var(--ink-m);transition:background .2s}
+.s-item:active{background:var(--cream-d)}
+.s-none{font-size:.8rem;color:var(--muted);padding:.4rem .75rem}
+
+/* ── SECTION ── */
+.section{padding:3rem 0}
+.sec-tag{display:inline-block;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--terra);font-weight:500;margin-bottom:.4rem}
+.sec-title{font-family:var(--fd);font-size:clamp(1.6rem,7vw,2.2rem);font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:.4rem}
+.sec-desc{color:var(--muted);font-size:.875rem;max-width:340px}
+.sec-head{margin-bottom:1.75rem}
+
+/* ── DESTINATIONS ── */
+.destinations{background:var(--cream)}
+.filters{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding-bottom:.75rem;margin-bottom:1.25rem;-webkit-overflow-scrolling:touch}
+.filters::-webkit-scrollbar{display:none}
+.ftab{padding:.45rem 1rem;border-radius:50px;font-size:.8rem;font-weight:500;white-space:nowrap;border:2px solid var(--border);color:var(--muted);background:var(--white);transition:.25s var(--ease);min-height:38px}
+.ftab.active,.ftab:active{background:var(--terra);border-color:var(--terra);color:#fff}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+
+/* ── DESTINATION CARD ── */
+.dcard{
+  border-radius:16px;overflow:hidden;background:var(--white);
+  box-shadow:0 3px 16px rgba(26,18,8,.09);
+  cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.dcard:active{transform:scale(.97)}
+.dcard__thumb{
+  width:100%;height:110px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;
+}
+.dcard__body{padding:.65rem .75rem .8rem}
+.dcard__tag{display:inline-block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--terra);font-weight:600;background:rgba(196,98,45,.1);border-radius:50px;padding:.15rem .5rem;margin-bottom:.3rem}
+.dcard__name{font-family:var(--fd);font-size:.95rem;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:.15rem}
+.dcard__loc{font-size:.7rem;color:var(--muted)}
+.dcard[hidden]{display:none}
+
+/* ── DESTINATION DETAIL MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(26,18,8,.6);z-index:300;
+  display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;transition:opacity .3s var(--ease);
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{
+  background:var(--white);border-radius:24px 24px 0 0;
+  width:100%;max-width:480px;margin:0 auto;
+  max-height:90svh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .4s var(--ease);
+}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-hero{
+  width:100%;height:200px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:5rem;position:relative;flex-shrink:0;
+}
+.modal-close{
+  position:absolute;top:.75rem;right:.75rem;
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(255,255,255,.85);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;color:var(--ink);transition:.2s;
+}
+.modal-close:active{background:var(--cream-d);transform:scale(.9)}
+.modal-body{padding:1.25rem 1.25rem 2rem}
+.modal-tag{display:inline-block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--terra);font-weight:600;background:rgba(196,98,45,.1);border-radius:50px;padding:.2rem .65rem;margin-bottom:.5rem}
+.modal-name{font-family:var(--fd);font-size:1.8rem;font-weight:900;color:var(--ink);margin-bottom:.2rem;line-height:1.1}
+.modal-loc{font-size:.82rem;color:var(--muted);margin-bottom:1rem}
+.modal-desc{font-size:.9rem;color:var(--ink-m);line-height:1.7;margin-bottom:1.25rem}
+.modal-highlights{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem}
+.modal-hl{display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--ink-m)}
+.modal-hl-icon{width:32px;height:32px;border-radius:10px;background:rgba(196,98,45,.1);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.modal-cta{display:flex;gap:.6rem}
+.modal-cta .btn-p{flex:1}
+.modal-cta .btn-outline{flex:1;border:2px solid var(--terra);color:var(--terra);border-radius:50px;display:flex;align-items:center;justify-content:center;padding:.7rem;font-size:.875rem;font-weight:500;transition:.25s}
+.modal-cta .btn-outline:active{background:rgba(196,98,45,.08)}
+
+/* ── ITINERARY ── */
+.itinerary{background:var(--ink);color:var(--cream)}
+.itinerary .sec-tag{color:var(--terra-l)}
+.itinerary .sec-title{color:var(--cream)}
+.itin-tabs{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding-bottom:.75rem;margin-bottom:1.25rem}
+.itin-tabs::-webkit-scrollbar{display:none}
+.itab{padding:.45rem 1.1rem;border-radius:50px;font-size:.8rem;font-weight:500;white-space:nowrap;border:2px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);background:transparent;transition:.25s var(--ease);min-height:40px}
+.itab.active{background:var(--terra);border-color:var(--terra);color:#fff}
+.idays{display:flex;flex-direction:column;gap:.5rem}
+.iday{display:flex;gap:.75rem;align-items:flex-start;padding:.9rem;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);animation:fup .4s both}
+.iday:nth-child(1){animation-delay:0s}
+.iday:nth-child(2){animation-delay:.07s}
+.iday:nth-child(3){animation-delay:.14s}
+.iday:nth-child(4){animation-delay:.21s}
+.iday:nth-child(5){animation-delay:.28s}
+@keyframes fup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.iday-num{font-family:var(--fd);font-size:1.8rem;font-weight:900;color:var(--terra-l);line-height:1;min-width:2.5rem}
+.iday-lbl{font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.35)}
+.iday-title{font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--cream);margin-bottom:.2rem}
+.iday-act{font-size:.82rem;color:rgba(255,255,255,.55);line-height:1.6}
+
+/* ── WEATHER ── */
+.weather{background:var(--cream-d)}
+.w-grid{display:grid;grid-template-columns:1fr;gap:.7rem}
+.wcard{background:var(--white);border-radius:14px;padding:1.1rem;box-shadow:0 3px 14px rgba(26,18,8,.07);border-top:4px solid var(--terra)}
+.wcard-icon{font-size:2rem;margin-bottom:.5rem}
+.wcard-month{font-family:var(--fd);font-size:1.1rem;font-weight:700;margin-bottom:.1rem}
+.wcard-lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--terra);font-weight:500;margin-bottom:.5rem}
+.wcard-desc{font-size:.82rem;color:var(--ink-m);margin-bottom:.5rem}
+.wcard-stars{color:var(--terra);font-size:.9rem}
+
+/* ── FOOD CAROUSEL ── */
+.food{background:var(--white)}
+.food-wrap{border-radius:18px;overflow:hidden;box-shadow:0 3px 20px rgba(26,18,8,.1)}
+.food-slides{display:flex;transition:transform .5s var(--ease)}
+.fslide{min-width:100%;background:var(--cream);border-radius:18px;overflow:hidden}
+.fslide-img{width:100%;height:180px;display:flex;align-items:center;justify-content:center;font-size:4.5rem}
+.fslide-body{padding:1.1rem}
+.fslide-region{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);font-weight:500;margin-bottom:.3rem}
+.fslide-name{font-family:var(--fd);font-size:1.4rem;font-weight:700;color:var(--ink);margin-bottom:.4rem}
+.fslide-desc{font-size:.85rem;color:var(--ink-m);line-height:1.65}
+.cdots{display:flex;justify-content:center;gap:5px;margin-top:.9rem}
+.cdot{width:7px;height:7px;border-radius:50%;background:var(--border);border:none;padding:0;transition:.3s var(--ease);cursor:pointer}
+.cdot.active{background:var(--terra);width:20px;border-radius:4px}
+
+/* ── GALLERY ── */
+.gallery{background:var(--cream)}
+.gal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.gal-item{border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative;transition:transform .25s var(--ease);-webkit-tap-highlight-color:transparent}
+.gal-item:active{transform:scale(.95)}
+.gal-item:nth-child(3){grid-column:span 2;aspect-ratio:2/1;font-size:3.5rem}
+.gal-cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(26,18,8,.7));color:#fff;font-size:.72rem;padding:.5rem .6rem;font-weight:500}
+
+/* ── LIGHTBOX ── */
+.lightbox{position:fixed;inset:0;background:rgba(26,18,8,.95);z-index:400;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fin .2s both}
+.lightbox[hidden]{display:none}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+.lb-close{position:absolute;top:1rem;right:1rem;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:1.5rem;display:flex;align-items:center;justify-content:center;transition:.2s}
+.lb-close:active{background:rgba(255,255,255,.25)}
+.lb-content{width:100%;max-width:340px;aspect-ratio:1;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:7rem}
+.lb-caption{position:absolute;bottom:2rem;color:rgba(255,255,255,.8);font-size:.85rem;font-weight:500;text-align:center}
+
+/* ── TIPS ── */
+.tips{background:var(--white)}
+.acc-list{display:flex;flex-direction:column;gap:.4rem}
+.acc-item{border:2px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .25s}
+.acc-item.open{border-color:var(--terra)}
+.acc-hdr{width:100%;display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;background:var(--cream);text-align:left;transition:background .2s;min-height:52px}
+.acc-item.open .acc-hdr{background:rgba(196,98,45,.06)}
+.acc-hdr-l{display:flex;align-items:center;gap:.6rem}
+.acc-hdr-icon{font-size:1.2rem}
+.acc-hdr-title{font-family:var(--fd);font-size:.95rem;font-weight:700;color:var(--ink)}
+.acc-arrow{font-size:1rem;color:var(--terra);transition:transform .3s var(--ease)}
+.acc-item.open .acc-arrow{transform:rotate(180deg)}
+.acc-body{display:none;padding:.75rem 1rem 1rem;background:var(--white)}
+.acc-item.open .acc-body{display:block}
+.acc-body li{font-size:.85rem;color:var(--ink-m);padding-left:1.1rem;position:relative;line-height:1.6;margin-bottom:.35rem}
+.acc-body li::before{content:'→';position:absolute;left:0;color:var(--terra)}
+
+/* ── REVIEWS ── */
+.reviews{background:var(--cream-d)}
+.rev-wrap{border-radius:18px;overflow:hidden}
+.rev-slides{display:flex;transition:transform .45s var(--ease)}
+.rcard{min-width:100%;background:var(--white);border-radius:18px;padding:1.5rem 1.1rem;box-shadow:0 3px 16px rgba(26,18,8,.07)}
+.rcard-stars{color:var(--terra);font-size:1rem;margin-bottom:.75rem}
+.rcard-text{font-family:var(--fd);font-size:1.05rem;font-style:italic;color:var(--ink);line-height:1.7;margin-bottom:1.1rem}
+.rcard-author{display:flex;align-items:center;gap:.65rem}
+.rcard-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.rcard-name{font-weight:500;font-size:.85rem;color:var(--ink)}
+.rcard-loc{font-size:.73rem;color:var(--muted)}
+.rev-nav{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-top:1rem}
+.rev-prev,.rev-next{width:40px;height:40px;border-radius:50%;background:var(--white);color:var(--terra);font-size:1.1rem;box-shadow:0 2px 10px rgba(26,18,8,.08);display:flex;align-items:center;justify-content:center;transition:.25s;-webkit-tap-highlight-color:transparent}
+.rev-prev:active,.rev-next:active{background:var(--terra);color:#fff}
+.rdots{display:flex;gap:5px}
+.rdot{width:7px;height:7px;border-radius:50%;background:var(--border);border:none;padding:0;transition:.3s var(--ease);cursor:pointer}
+.rdot.active{background:var(--terra);width:20px;border-radius:4px}
+
+/* ── NEWSLETTER ── */
+.newsletter{background:var(--terra);padding:3rem 0}
+.nl-inner{text-align:center;max-width:400px;margin:0 auto}
+.nl-title{font-family:var(--fd);font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:.4rem}
+.nl-sub{color:rgba(255,255,255,.8);font-size:.875rem;margin-bottom:1.25rem}
+.nl-form{display:flex;flex-direction:column;gap:.6rem}
+.nl-input{width:100%;padding:.8rem 1.1rem;border-radius:50px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font-family:var(--fb);font-size:.9rem;outline:none;transition:border-color .25s;min-height:48px}
+.nl-input::placeholder{color:rgba(255,255,255,.6)}
+.nl-input:focus{border-color:rgba(255,255,255,.8)}
+.nl-err{color:rgba(255,255,255,.9);font-size:.78rem;text-align:left;padding-left:1rem}
+.newsletter .btn-p{background:var(--ink);color:var(--cream)}
+.nl-ok{color:#fff;font-size:.95rem;margin-top:.6rem;display:none}
+
+/* ── CONTACT ── */
+.contact{background:var(--cream)}
+.cform{display:flex;flex-direction:column;gap:.9rem}
+.fg{display:flex;flex-direction:column;gap:.3rem}
+.fg label{font-size:.8rem;font-weight:500;color:var(--ink-m)}
+.fg input,.fg select,.fg textarea{width:100%;padding:.8rem 1rem;border:2px solid var(--border);border-radius:12px;background:var(--white);font-family:var(--fb);font-size:.9rem;color:var(--ink);outline:none;transition:border-color .25s;min-height:48px}
+.fg textarea{min-height:110px;resize:vertical}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--terra)}
+.fg input.err,.fg select.err,.fg textarea.err{border-color:#dc2626}
+.ferr{font-size:.75rem;color:#dc2626;min-height:.9rem}
+.csuccess{color:var(--terra-d);font-weight:500;text-align:center;display:none;margin-top:.4rem}
+
+/* ── FOOTER ── */
+.footer{background:var(--ink);color:rgba(255,255,255,.6);padding:2.5rem 0 1.5rem}
+.footer-logo{font-family:var(--fd);font-size:1.8rem;font-weight:900;color:var(--terra-l);margin-bottom:.35rem}
+.footer-tag{font-size:.82rem;color:rgba(255,255,255,.35);margin-bottom:1.5rem}
+.footer-cols{display:flex;gap:2.5rem;margin-bottom:1.75rem}
+.footer-col h4{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+.footer-col ul{display:flex;flex-direction:column;gap:.4rem}
+.footer-col a{font-size:.85rem;color:rgba(255,255,255,.6);transition:color .2s}
+.footer-col a:active{color:var(--terra-l)}
+.footer-bottom{font-size:.72rem;color:rgba(255,255,255,.25);border-top:1px solid rgba(255,255,255,.07);padding-top:1rem;text-align:center}
+
+/* ── SCROLL ANIMATIONS ── */
+.fiu{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .5s ease}
+.fiu.vis{opacity:1;transform:translateY(0)}
+
+/* ── DESKTOP SCALE ── */
+@media(min-width:640px){
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .w-grid{grid-template-columns:repeat(3,1fr)}
+  .gal-grid{grid-template-columns:repeat(3,1fr)}
+  .gal-item:nth-child(3){grid-column:span 1;aspect-ratio:1;font-size:2.5rem}
+}
+:focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav" aria-label="Main navigation">
+  <div class="nav__logo">Wander</div>
+  <button class="nav__ham" id="hamBtn" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mMenu" role="dialog" aria-modal="true" aria-label="Navigation menu">
+  <a href="#home" class="menu-link">Home</a>
+  <a href="#destinations" class="menu-link">Destinations</a>
+  <a href="#itinerary" class="menu-link">Itinerary</a>
+  <a href="#food" class="menu-link">Food</a>
+  <a href="#gallery" class="menu-link">Gallery</a>
+  <a href="#tips" class="menu-link">Tips</a>
+  <a href="#contact" class="menu-link">Contact</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero__bg"></div>
+  <div class="hero__content">
+    <p class="hero__eye">Discover the soul of</p>
+    <h1 class="hero__title">Incredible<br><em>India</em></h1>
+    <p class="hero__sub">From the Himalayas to the backwaters — every journey tells a story.</p>
+    <div class="hero__btns">
+      <a href="#destinations" class="btn btn-p">Explore Now</a>
+      <a href="#itinerary" class="btn btn-g">Plan a Trip</a>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-wrap" aria-label="Search">
+  <div class="container">
+    <form class="search-form" id="sfm" role="search">
+      <input type="search" class="search-input" id="sinput" placeholder="Search destinations, food, tips…" aria-label="Search">
+      <button type="submit" class="search-btn" aria-label="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+    </form>
+    <div class="search-results" id="sres" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- DESTINATIONS -->
+<section class="section destinations" id="destinations">
+  <div class="container">
+    <div class="sec-head fiu">
+      <span class="sec-tag">Where to go</span>
+      <h2 class="sec-title">Top Destinations</h2>
+      <p class="sec-desc">Handpicked places that will stay with you forever.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter destinations">
+      <button class="ftab active" data-f="all">All</button>
+      <button class="ftab" data-f="mountains">Mountains</button>
+      <button class="ftab" data-f="heritage">Heritage</button>
+      <button class="ftab" data-f="beaches">Beaches</button>
+      <button class="ftab" data-f="nature">Nature</button>
+    </div>
+    <div class="cards" id="dGrid"></div>
+  </div>
+</section>
+
+<!-- DESTINATION DETAIL MODAL -->
+<div class="modal-overlay" id="dModal" role="dialog" aria-modal="true" aria-label="Destination details">
+  <div class="modal-sheet" id="dSheet">
+    <div class="modal-hero" id="mHero">
+      <button class="modal-close" id="mClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- ITINERARY -->
+<section class="section itinerary" id="itinerary">
+  <div class="container">
+    <div class="sec-head fiu">
+      <span class="sec-tag">Plan your journey</span>
+      <h2 class="sec-title">Sample Itineraries</h2>
+    </div>
+    <div class="itin-tabs">
+      <button class="itab active" data-t="golden">Golden Triangle</button>
+      <button class="itab" data-t="south">South India</button>
+      <button class="itab" data-t="himalaya">Himalayan Trek</button>
+    </div>
+    <div id="iContent"></div>
+  </div>
+</section>
+
+<!-- WEATHER -->
+<section class="section weather" id="weather">
+  <div class="container">
+    <div class="sec-head fiu">
+      <span class="sec-tag">When to visit</span>
+      <h2 class="sec-title">Best Time to Travel</h2>
+    </div>
+    <div class="w-grid">
+      <div class="wcard fiu"><div class="wcard-icon">❄️</div><div class="wcard-month">Oct – Feb</div><div class="wcard-lbl">Winter</div><p class="wcard-desc">Best for Rajasthan, Goa, Kerala. Cool, dry, perfect for sightseeing.</p><div class="wcard-stars">★★★★★</div></div>
+      <div class="wcard fiu"><div class="wcard-icon">☀️</div><div class="wcard-month">Mar – Jun</div><div class="wcard-lbl">Summer</div><p class="wcard-desc">Ideal for hill stations — Manali, Shimla, Ooty. Avoid the plains.</p><div class="wcard-stars">★★★☆☆</div></div>
+      <div class="wcard fiu"><div class="wcard-icon">🌧️</div><div class="wcard-month">Jul – Sep</div><div class="wcard-lbl">Monsoon</div><p class="wcard-desc">Lush green Kerala backwaters are magical. Avoid hill trekking.</p><div class="wcard-stars">★★★☆☆</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOD -->
+<section class="section food" id="food">
+  <div class="container">
+    <div class="sec-head fiu">
+      <span class="sec-tag">Eat like a local</span>
+      <h2 class="sec-title">Must-Try Food</h2>
+    </div>
+    <div class="food-wrap">
+      <div class="food-slides" id="fSlides"></div>
+    </div>
+    <div class="cdots" id="fDots"></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="section gallery" id="gallery">
+  <div class="container">
+    <div class="sec-head fiu">
+      <span class="sec-tag">Visual India</span>
+      <h2 class="sec-title">Gallery</h2>
+    </div>
+    <div class="gal-grid" id="gGrid"></div>
+  </div>
+  <div class="lightbox" id="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button class="lb-close" id="lbClose" aria-label="Close">✕</button>
+    <div class="lb-content" id="lbContent"></div>
+    <p class="lb-caption" id="lbCaption"></p>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section class="section tips" id="tips">
+  <div class="container">
+    <div class="sec-head fiu">
+      <span class="sec-tag">Travel smart</span>
+      <h2 class="sec-title">Packing & Tips</h2>
+    </div>
+    <div class="acc-list" id="accList"></div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section reviews" id="reviews">
+  <div class="container">
+    <div class="sec-head fiu">
+      <span class="sec-tag">Traveller stories</span>
+      <h2 class="sec-title">What People Say</h2>
+    </div>
+    <div class="rev-wrap">
+      <div class="rev-slides" id="rSlides"></div>
+    </div>
+    <div class="rev-nav">
+      <button class="rev-prev" id="rPrev" aria-label="Previous">&#8592;</button>
+      <div class="rdots" id="rDots"></div>
+      <button class="rev-next" id="rNext" aria-label="Next">&#8594;</button>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter" id="newsletter">
+  <div class="container">
+    <div class="nl-inner">
+      <h2 class="nl-title">Travel inspiration in your inbox</h2>
+      <p class="nl-sub">Weekly guides, hidden gems, and local secrets.</p>
+      <form class="nl-form" id="nlForm" novalidate>
+        <input type="email" class="nl-input" id="nlEmail" placeholder="your@email.com">
+        <span class="nl-err" id="nlErr"></span>
+        <button type="submit" class="btn btn-p">Subscribe</button>
+      </form>
+      <p class="nl-ok" id="nlOk">🎉 You're in! Check your inbox.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section contact" id="contact">
+  <div class="container">
+    <div class="sec-head fiu">
+      <span class="sec-tag">Get in touch</span>
+      <h2 class="sec-title">Plan with Us</h2>
+      <p class="sec-desc">Need a custom itinerary? We'll build your perfect trip.</p>
+    </div>
+    <form class="cform" id="cForm" novalidate>
+      <div class="fg"><label for="cName">Name</label><input type="text" id="cName" placeholder="Your name"><span class="ferr" id="eN"></span></div>
+      <div class="fg"><label for="cEmail">Email</label><input type="email" id="cEmail" placeholder="your@email.com"><span class="ferr" id="eE"></span></div>
+      <div class="fg"><label for="cDest">Destination</label>
+        <select id="cDest"><option value="">Select a destination</option><option>Rajasthan</option><option>Kerala</option><option>Himachal Pradesh</option><option>Goa</option><option>Tamil Nadu</option><option>Other</option></select>
+        <span class="ferr" id="eD"></span>
+      </div>
+      <div class="fg"><label for="cMsg">Message</label><textarea id="cMsg" placeholder="Tell us about your dream trip…"></textarea><span class="ferr" id="eM"></span></div>
+      <button type="submit" class="btn btn-p" style="width:100%">Send Message</button>
+      <p class="csuccess" id="cOk">✅ Message sent! We'll respond within 24 hours.</p>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo">Wander</div>
+    <p class="footer-tag">Every road leads somewhere beautiful.</p>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#destinations">Destinations</a></li>
+          <li><a href="#itinerary">Itineraries</a></li>
+          <li><a href="#food">Food Guide</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Plan</h4>
+        <ul>
+          <li><a href="#tips">Travel Tips</a></li>
+          <li><a href="#weather">Best Time</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 Wander. Crafted for curious travellers.</div>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──
+const DESTS = [
+  {id:1,name:'Jaisalmer',loc:'Rajasthan',cat:'heritage',emoji:'🏰',bg:'linear-gradient(135deg,#D4A843,#C4622D)',tag:'Heritage',
+   desc:'The Golden City — a majestic desert fort rising from the Thar sand dunes. Stay in a heritage haveli, ride camels at sunset, and sleep under a billion stars.',
+   highlights:[{i:'🐪',t:'Camel Safari at Sam Sand Dunes'},{i:'🏰',t:'Jaisalmer Fort — a living fort'},{i:'🌅',t:'Sunset at Gadisar Lake'},{i:'🎵',t:'Rajasthani folk music evenings'}],
+   best:'Oct–Feb',stay:'3–4 nights'},
+  {id:2,name:'Alleppey',loc:'Kerala',cat:'nature',emoji:'🛶',bg:'linear-gradient(135deg,#2D8B6E,#1A5E46)',tag:'Nature',
+   desc:'Venice of the East. Glide through emerald backwaters on a traditional kettuvallam houseboat. Watch life unfold on the shores — fishermen, coconut groves, village temples.',
+   highlights:[{i:'🛶',t:'Overnight Houseboat Stay'},{i:'🦞',t:'Kerala Karimeen Fish Curry'},{i:'🌿',t:'Village cycling trails'},{i:'🌅',t:'Backwater sunrise views'}],
+   best:'Nov–Feb',stay:'2–3 nights'},
+  {id:3,name:'Spiti Valley',loc:'Himachal Pradesh',cat:'mountains',emoji:'⛰️',bg:'linear-gradient(135deg,#5B7FA6,#2C4A6B)',tag:'Mountains',
+   desc:'A cold desert mountain valley at 3,800m — remote, raw, and breathtakingly beautiful. Ancient monasteries cling to cliff faces, and the night sky is pure astronomy.',
+   highlights:[{i:'🏔️',t:'Key Monastery (Kye Gompa)'},{i:'🦅',t:'Snow Leopard spotting in winter'},{i:'🌌',t:'Darkest skies for stargazing'},{i:'🚵',t:'Chandratal Lake Trek'}],
+   best:'Jun–Oct',stay:'5–7 nights'},
+  {id:4,name:'Goa Beaches',loc:'Goa',cat:'beaches',emoji:'🏖️',bg:'linear-gradient(135deg,#4CB8C4,#3D8FA6)',tag:'Beaches',
+   desc:'Sun-soaked sands, Portuguese-era white churches, and legendary sunsets over the Arabian Sea. North Goa for the energy, South Goa for the peace.',
+   highlights:[{i:'🏄',t:'Surfing at Arambol Beach'},{i:'⛵',t:'Sunset cruise on the Mandovi'},{i:'🍤',t:'Goan Prawn Balchão'},{i:'🏛️',t:'Basilica of Bom Jesus, UNESCO'}],
+   best:'Nov–Feb',stay:'4–6 nights'},
+  {id:5,name:'Varanasi',loc:'Uttar Pradesh',cat:'heritage',emoji:'🪔',bg:'linear-gradient(135deg,#C47020,#8B3A15)',tag:'Heritage',
+   desc:'The spiritual capital of India, one of the world\'s oldest continuously inhabited cities. Dawn aarti on the Ganges ghats is a once-in-a-lifetime experience.',
+   highlights:[{i:'🪔',t:'Ganga Aarti at Dashashwamedh Ghat'},{i:'🌅',t:'Sunrise boat ride on the Ganges'},{i:'🥐',t:'Banarasi kachori-sabzi breakfast'},{i:'🏛️',t:'Sarnath Buddhist ruins nearby'}],
+   best:'Oct–Mar',stay:'2–3 nights'},
+  {id:6,name:'Coorg',loc:'Karnataka',cat:'nature',emoji:'☕',bg:'linear-gradient(135deg,#5C8A3C,#2D5A1B)',tag:'Nature',
+   desc:'The Scotland of India. Rolling coffee and tea plantations, misty hills, and roaring waterfalls. Home to the Kodava people and their unique warrior culture.',
+   highlights:[{i:'☕',t:'Coffee Plantation Walk & Tasting'},{i:'💧',t:'Abbey Falls trek'},{i:'🐘',t:'Dubare Elephant Camp'},{i:'🌿',t:'Raja\'s Seat sunset viewpoint'}],
+   best:'Oct–Mar',stay:'3 nights'},
+  {id:7,name:'Leh',loc:'Ladakh',cat:'mountains',emoji:'🏔️',bg:'linear-gradient(135deg,#8FA8C8,#4A6FA0)',tag:'Mountains',
+   desc:'High-altitude desert at 3,524m with ancient monasteries, electric-blue Pangong Lake, and skies so clear you feel closer to the stars than the earth.',
+   highlights:[{i:'🔵',t:'Pangong Tso Lake (14,270 ft)'},{i:'🙏',t:'Thiksey Monastery sunrise puja'},{i:'🏍️',t:'Khardung La — world\'s highest motorable road'},{i:'🌌',t:'Nubra Valley stargazing'}],
+   best:'Jun–Sep',stay:'6–8 nights'},
+  {id:8,name:'Andaman Islands',loc:'Andaman & Nicobar',cat:'beaches',emoji:'🐠',bg:'linear-gradient(135deg,#20B2AA,#008B8B)',tag:'Beaches',
+   desc:'Crystal-clear turquoise waters, pristine coral reefs, and untouched white-sand beaches far from the mainland crowds. Radhanagar Beach is consistently ranked Asia\'s best.',
+   highlights:[{i:'🤿',t:'Scuba Diving at Havelock Island'},{i:'🐠',t:'Snorkelling in Elephant Beach'},{i:'🌊',t:'Radhanagar Beach sunset'},{i:'🏝️',t:'North Bay Island glass-bottom boat'}],
+   best:'Nov–Apr',stay:'5–7 nights'},
+  {id:9,name:'Hampi',loc:'Karnataka',cat:'heritage',emoji:'🗿',bg:'linear-gradient(135deg,#B8860B,#8B6914)',tag:'Heritage',
+   desc:'Ruins of the Vijayanagara Empire scattered across a surreal boulder landscape. Cycle between temples and bazaars at sunrise. UNESCO World Heritage Site.',
+   highlights:[{i:'🗿',t:'Virupaksha Temple — still active'},{i:'🚲',t:'Cycling the ancient bazaar street'},{i:'🌅',t:'Matanga Hill sunrise viewpoint'},{i:'🛺',t:'Vittala Temple stone chariot'}],
+   best:'Oct–Feb',stay:'2–3 nights'},
+];
+
+const ITIN = {
+  golden:{title:'Golden Triangle',dur:'7 Days',cities:'Delhi · Agra · Jaipur',days:[
+    {title:'Arrival in Delhi',act:'India Gate, Humayun\'s Tomb, Chandni Chowk street food'},
+    {title:'Old Delhi Deep Dive',act:'Red Fort, Jama Masjid, Qutub Minar, Lodi Garden'},
+    {title:'Delhi → Agra',act:'Taj Mahal at sunrise, Agra Fort, Mehtab Bagh sunset view'},
+    {title:'Agra → Jaipur',act:'Fatehpur Sikri en route, Jaipur bazaar exploration'},
+    {title:'Pink City Day 1',act:'Amber Fort, City Palace, Jantar Mantar observatory'},
+    {title:'Pink City Day 2',act:'Hawa Mahal, Johari Bazaar shopping, local thali lunch'},
+    {title:'Return to Delhi',act:'Nahargarh Fort sunrise, drive back, farewell dinner'},
+  ]},
+  south:{title:'South India',dur:'10 Days',cities:'Chennai · Madurai · Munnar · Alleppey · Kochi',days:[
+    {title:'Chennai Arrival',act:'Marina Beach, Kapaleeshwarar Temple, local filter coffee'},
+    {title:'Mahabalipuram',act:'Shore Temple, Arjuna\'s Penance rock relief, beach'},
+    {title:'Train to Madurai',act:'Scenic train journey, Meenakshi Temple evening aarti'},
+    {title:'Madurai Full Day',act:'Temple at sunrise, Thirumalai Nayakkar Palace, silk shopping'},
+    {title:'Drive to Munnar',act:'Western Ghats switchbacks, tea estate arrival'},
+    {title:'Munnar Hills',act:'Eravikulam National Park, Mattupetty Dam, flower valley trek'},
+    {title:'Munnar → Alleppey',act:'Cherai Beach stop, houseboat check-in by noon'},
+    {title:'Backwaters Day',act:'Sunrise on the water, village walks, toddy shop stop'},
+    {title:'Kochi',act:'Fort Kochi, Chinese fishing nets, Mattancherry Palace'},
+    {title:'Departure',act:'Kathakali show, spice market, Kochi airport fly-out'},
+  ]},
+  himalaya:{title:'Himalayan Trek',dur:'8 Days',cities:'Manali · Rohtang · Spiti · Kaza',days:[
+    {title:'Fly into Manali',act:'Acclimatise, Hadimba Temple, Old Manali lanes'},
+    {title:'Adventure Day',act:'Solang Valley, paragliding, Beas River rafting'},
+    {title:'Into Spiti',act:'Rohtang Pass, Kunzum Pass (4,590m), Kaza arrival'},
+    {title:'Monastery Loop',act:'Ki Monastery, Kibber village, yak encounter'},
+    {title:'Pin Valley',act:'Pin Valley National Park, Dhankar Lake short trek'},
+    {title:'Chandratal',act:'Drive to Chandratal Lake (4,300m), camping under stars'},
+    {title:'Hampta Pass',act:'Trek across the dramatic landscape change into Kullu'},
+    {title:'Return to Manali',act:'Descend to Manali, celebration dinner, debrief'},
+  ]},
+};
+
+const FOODS = [
+  {emoji:'🍛',region:'North India',name:'Dal Makhani',bg:'#FFF5E0',desc:'Slow-cooked black lentils in creamy tomato butter gravy. A Punjabi classic that takes 12 hours to make. Try it in Amritsar or old Delhi dhabbas.'},
+  {emoji:'🥘',region:'Rajasthan',name:'Laal Maas',bg:'#FDE8E0',desc:'Fierce red mutton curry made with mathania chillies and yogurt. A royal dish of the Marwari warriors. Must-try in Jodhpur.'},
+  {emoji:'🫓',region:'South India',name:'Masala Dosa',bg:'#E8F5E0',desc:'Crispy rice-lentil crepe filled with spiced potatoes. Served with sambar and three chutneys. Bangalore and Udupi are the holy grails.'},
+  {emoji:'🦐',region:'Kerala',name:'Karimeen Pollichathu',bg:'#E0F0F5',desc:'Pearl-spot fish marinated in spices and grilled in banana leaf. A backwaters specialty that defines Kerala seafood.'},
+  {emoji:'🍢',region:'Mumbai',name:'Vada Pav',bg:'#F5F0E0',desc:'The Indian burger — spicy potato fritter in a soft bun with three chutneys. Mumbai\'s soul food. Eat it standing on a footpath.'},
+  {emoji:'🍚',region:'Hyderabad',name:'Dum Biryani',bg:'#F0E8F5',desc:'Aromatic basmati rice slow-cooked with marinated meat in a sealed pot. Order it at Shadab or Paradise — nowhere else compares.'},
+];
+
+const GAL = [
+  {emoji:'🕌',bg:'linear-gradient(135deg,#C4622D,#E8845A)',cap:'Taj Mahal, Agra'},
+  {emoji:'🏯',bg:'linear-gradient(135deg,#D4A843,#8B6914)',cap:'Amber Fort, Jaipur'},
+  {emoji:'🛶',bg:'linear-gradient(135deg,#2D8B6E,#1A5E46)',cap:'Kerala Backwaters'},
+  {emoji:'⛪',bg:'linear-gradient(135deg,#4CB8C4,#2C7A8B)',cap:'Old Goa Churches'},
+  {emoji:'🪔',bg:'linear-gradient(135deg,#C47020,#8B3A15)',cap:'Varanasi Ghats'},
+  {emoji:'🏔️',bg:'linear-gradient(135deg,#8FA8C8,#3A5A8A)',cap:'Ladakh Peaks'},
+  {emoji:'🌺',bg:'linear-gradient(135deg,#8B5E8B,#4A2A6B)',cap:'Valley of Flowers'},
+  {emoji:'🦚',bg:'linear-gradient(135deg,#5C8A3C,#2D5A1B)',cap:'Ranthambore'},
+];
+
+const TIPS = [
+  {icon:'🎒',title:'What to Pack',items:['Lightweight cotton clothes; layers for hill stations','Comfortable walking shoes — you will walk a lot','Universal power adapter (India uses Type D/M plugs)','Mosquito repellent and basic first aid kit','Scarf — required for many temple entries','Offline maps downloaded before you leave']},
+  {icon:'💊',title:'Health & Safety',items:['Drink only bottled or filtered water — always','Carry ORS sachets and basic stomach medication','Get travel insurance covering medical evacuation','Eat street food at busy stalls where food turns over fast','Register with your embassy if trekking remotely','Keep a passport photocopy separate from original']},
+  {icon:'🚂',title:'Getting Around',items:['Book Indian Railways on IRCTC app 90 days ahead','Sleeper is adventure; AC 3-tier is comfortable','Rapido and Ola apps work in tier-2 cities too','Hire a local driver for Ladakh roads','State buses are cheap and authentic but slow','Taxi-by-the-day works well in heritage cities']},
+  {icon:'💰',title:'Money & Budget',items:['Carry some cash for rural areas — ATMs can fail','UPI (PhonePe/Google Pay) accepted almost everywhere','Budget: ₹1,500–2,500/day; mid-range ₹4,000–8,000','Agree on taxi fares before boarding in non-metered cities','Monument entry fees are higher for foreign tourists','Bargaining expected in markets — start at 40%']},
+  {icon:'🛕',title:'Culture & Etiquette',items:['Remove shoes before temples, mosques, and homes','Cover shoulders and knees near religious sites','Ask before photographing local people','The head-wobble means yes/OK — not no','Namaste with folded hands is universally respected','Avoid public displays of affection in conservative areas']},
+];
+
+const REVIEWS = [
+  {stars:'★★★★★',text:'Wander helped me plan the most incredible 10-day South India trip. The food recommendations were spot on — the Karimeen in Alleppey was a religious experience.',name:'Priya Mehta',loc:'London, UK',av:'👩',avBg:'#FDE8E0'},
+  {stars:'★★★★★',text:'I was nervous about solo trekking in Spiti. The packing guide gave me real confidence. I met other solo travellers at every stop. Best decision of my life.',name:'Marco Bianchi',loc:'Milan, Italy',av:'🧔',avBg:'#E8F0F5'},
+  {stars:'★★★★☆',text:'The Golden Triangle itinerary was thorough and honest. They warned about Agra crowds and suggested Mehtab Bagh for sunset instead. That saved the entire day!',name:'Sarah Oduya',loc:'Lagos, Nigeria',av:'👩🏾',avBg:'#E8F5E0'},
+  {stars:'★★★★★',text:'As a foodie, the food guide alone was worth everything. I found a 40-year-old dal makhani shop in Delhi that no tourist blog had ever mentioned.',name:'Tanaka Kenji',loc:'Tokyo, Japan',av:'🧑',avBg:'#F0E8F5'},
+];
+
+const SEARCH_DATA = [
+  ...DESTS.map(d=>({text:d.name,sub:d.loc,sec:'#destinations'})),
+  {text:'Dal Makhani',sub:'North Indian Food',sec:'#food'},
+  {text:'Masala Dosa',sub:'South India',sec:'#food'},
+  {text:'Best time to visit',sub:'Weather Guide',sec:'#weather'},
+  {text:'Packing list',sub:'Travel Tips',sec:'#tips'},
+  {text:'Golden Triangle',sub:'7-Day Itinerary',sec:'#itinerary'},
+  {text:'Himalayan Trek',sub:'8-Day Itinerary',sec:'#itinerary'},
+  {text:'Budget tips',sub:'Money Guide',sec:'#tips'},
+];
+
+// ── NAV ──
+const nav = document.getElementById('nav');
+const hamBtn = document.getElementById('hamBtn');
+const mMenu = document.getElementById('mMenu');
+
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>60),{passive:true});
+
+hamBtn.addEventListener('click',()=>{
+  const open = mMenu.classList.toggle('open');
+  hamBtn.classList.toggle('open',open);
+  hamBtn.setAttribute('aria-expanded',String(open));
+  document.body.style.overflow = open?'hidden':'';
+});
+
+document.querySelectorAll('.menu-link').forEach(l=>l.addEventListener('click',()=>{
+  mMenu.classList.remove('open');
+  hamBtn.classList.remove('open');
+  hamBtn.setAttribute('aria-expanded','false');
+  document.body.style.overflow='';
+}));
+
+// ── DESTINATIONS ──
+function renderDests(filter='all'){
+  const g = document.getElementById('dGrid');
+  g.innerHTML='';
+  DESTS.forEach(d=>{
+    if(filter!=='all' && d.cat!==filter) return;
+    const el = document.createElement('article');
+    el.className='dcard fiu';
+    el.setAttribute('tabindex','0');
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label',`View details for ${d.name}`);
+    el.innerHTML=`
+      <div class="dcard__thumb" style="background:${d.bg}">${d.emoji}</div>
+      <div class="dcard__body">
+        <span class="dcard__tag">${d.tag}</span>
+        <h3 class="dcard__name">${d.name}</h3>
+        <p class="dcard__loc">📍 ${d.loc}</p>
+      </div>`;
+    el.addEventListener('click',()=>openModal(d));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openModal(d);});
+    g.appendChild(el);
+    requestAnimationFrame(()=>el.classList.add('vis'));
+  });
+}
+
+document.querySelectorAll('.ftab').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.ftab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    renderDests(b.dataset.f);
+  });
+});
+
+// ── DESTINATION MODAL ──
+function openModal(d){
+  const overlay = document.getElementById('dModal');
+  const hero = document.getElementById('mHero');
+  const body = document.getElementById('mBody');
+
+  hero.style.background = d.bg;
+  // keep the close button
+  hero.innerHTML = `<span style="font-size:5rem">${d.emoji}</span><button class="modal-close" id="mClose" aria-label="Close">✕</button>`;
+  document.getElementById('mClose').addEventListener('click',closeModal);
+
+  body.innerHTML = `
+    <span class="modal-tag">${d.tag}</span>
+    <h2 class="modal-name">${d.name}</h2>
+    <p class="modal-loc">📍 ${d.loc} &nbsp;·&nbsp; 🗓 Best: ${d.best} &nbsp;·&nbsp; 🌙 Stay: ${d.stay}</p>
+    <p class="modal-desc">${d.desc}</p>
+    <div class="modal-highlights">
+      ${d.highlights.map(h=>`
+        <div class="modal-hl">
+          <div class="modal-hl-icon">${h.i}</div>
+          <span>${h.t}</span>
+        </div>`).join('')}
+    </div>
+    <div class="modal-cta">
+      <a href="#itinerary" class="btn btn-p" onclick="closeModal()">Plan Itinerary</a>
+      <a href="#contact" class="btn-outline" onclick="closeModal()">Get Help</a>
+    </div>`;
+
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('dModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+document.getElementById('dModal').addEventListener('click',e=>{
+  if(e.target===e.currentTarget) closeModal();
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    closeModal();
+    const lb=document.getElementById('lb');
+    if(!lb.hidden){lb.hidden=true;document.body.style.overflow='';}
+  }
+});
+
+// ── ITINERARY ──
+function renderItin(key){
+  const d = ITIN[key];
+  document.getElementById('iContent').innerHTML=`
+    <div style="color:var(--terra-l);font-size:.82rem;font-weight:500;margin-bottom:.9rem">${d.dur} &nbsp;·&nbsp; ${d.cities}</div>
+    <div class="idays">
+      ${d.days.map((day,i)=>`
+        <div class="iday">
+          <div style="min-width:2.5rem">
+            <div class="iday-num">${String(i+1).padStart(2,'0')}</div>
+            <div class="iday-lbl">Day</div>
+          </div>
+          <div>
+            <div class="iday-title">${day.title}</div>
+            <div class="iday-act">${day.act}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+document.querySelectorAll('.itab').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.itab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    renderItin(b.dataset.t);
+  });
+});
+
+// ── FOOD CAROUSEL ──
+let fIdx=0;
+function renderFood(){
+  const slides=document.getElementById('fSlides');
+  const dots=document.getElementById('fDots');
+  FOODS.forEach(f=>{
+    const s=document.createElement('div');
+    s.className='fslide';
+    s.innerHTML=`<div class="fslide-img" style="background:${f.bg}">${f.emoji}</div>
+      <div class="fslide-body">
+        <p class="fslide-region">${f.region}</p>
+        <h3 class="fslide-name">${f.name}</h3>
+        <p class="fslide-desc">${f.desc}</p>
+      </div>`;
+    slides.appendChild(s);
+  });
+  FOODS.forEach((_,i)=>{
+    const d=document.createElement('button');
+    d.className='cdot'+(i===0?' active':'');
+    d.setAttribute('aria-label',`Food slide ${i+1}`);
+    d.addEventListener('click',()=>setFood(i));
+    dots.appendChild(d);
+  });
+  setInterval(()=>setFood((fIdx+1)%FOODS.length),4000);
+  let sx=0;
+  slides.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+  slides.addEventListener('touchend',e=>{
+    const dx=sx-e.changedTouches[0].clientX;
+    if(Math.abs(dx)>45) setFood(dx>0?(fIdx+1)%FOODS.length:(fIdx-1+FOODS.length)%FOODS.length);
+  });
+}
+function setFood(i){
+  fIdx=i;
+  document.getElementById('fSlides').style.transform=`translateX(-${i*100}%)`;
+  document.querySelectorAll('.cdot').forEach((d,j)=>d.classList.toggle('active',j===i));
+}
+
+// ── GALLERY ──
+function renderGal(){
+  const g=document.getElementById('gGrid');
+  GAL.forEach(item=>{
+    const el=document.createElement('div');
+    el.className='gal-item fiu';
+    el.style.background=item.bg;
+    el.setAttribute('tabindex','0');
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label',`View ${item.cap}`);
+    el.innerHTML=`${item.emoji}<div class="gal-cap">${item.cap}</div>`;
+    el.addEventListener('click',()=>openLb(item));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter')openLb(item);});
+    g.appendChild(el);
+    requestAnimationFrame(()=>el.classList.add('vis'));
+  });
+}
+function openLb(item){
+  const lb=document.getElementById('lb');
+  document.getElementById('lbContent').style.background=item.bg;
+  document.getElementById('lbContent').textContent=item.emoji;
+  document.getElementById('lbCaption').textContent=item.cap;
+  lb.hidden=false;
+  document.body.style.overflow='hidden';
+}
+document.getElementById('lbClose').addEventListener('click',()=>{
+  document.getElementById('lb').hidden=true;
+  document.body.style.overflow='';
+});
+document.getElementById('lb').addEventListener('click',e=>{
+  if(e.target===e.currentTarget){e.currentTarget.hidden=true;document.body.style.overflow='';}
+});
+
+// ── TIPS ACCORDION ──
+function renderTips(){
+  const c=document.getElementById('accList');
+  TIPS.forEach((t,i)=>{
+    const item=document.createElement('div');
+    item.className='acc-item'+(i===0?' open':'');
+    item.innerHTML=`
+      <button class="acc-hdr" aria-expanded="${i===0}">
+        <div class="acc-hdr-l"><span class="acc-hdr-icon">${t.icon}</span><span class="acc-hdr-title">${t.title}</span></div>
+        <span class="acc-arrow">▾</span>
+      </button>
+      <div class="acc-body"><ul>${t.items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+    item.querySelector('.acc-hdr').addEventListener('click',()=>{
+      const was=item.classList.contains('open');
+      document.querySelectorAll('.acc-item').forEach(x=>{x.classList.remove('open');x.querySelector('.acc-hdr').setAttribute('aria-expanded','false');});
+      if(!was){item.classList.add('open');item.querySelector('.acc-hdr').setAttribute('aria-expanded','true');}
+    });
+    c.appendChild(item);
+  });
+}
+
+// ── REVIEWS ──
+let rIdx=0;
+function renderRevs(){
+  const s=document.getElementById('rSlides');
+  const d=document.getElementById('rDots');
+  REVIEWS.forEach(r=>{
+    const card=document.createElement('div');
+    card.className='rcard';
+    card.innerHTML=`<div class="rcard-stars">${r.stars}</div>
+      <p class="rcard-text">"${r.text}"</p>
+      <div class="rcard-author">
+        <div class="rcard-avatar" style="background:${r.avBg}">${r.av}</div>
+        <div><div class="rcard-name">${r.name}</div><div class="rcard-loc">📍 ${r.loc}</div></div>
+      </div>`;
+    s.appendChild(card);
+  });
+  REVIEWS.forEach((_,i)=>{
+    const dot=document.createElement('button');
+    dot.className='rdot'+(i===0?' active':'');
+    dot.setAttribute('aria-label',`Review ${i+1}`);
+    dot.addEventListener('click',()=>setRev(i));
+    d.appendChild(dot);
+  });
+  document.getElementById('rPrev').addEventListener('click',()=>setRev((rIdx-1+REVIEWS.length)%REVIEWS.length));
+  document.getElementById('rNext').addEventListener('click',()=>setRev((rIdx+1)%REVIEWS.length));
+  let sx=0;
+  s.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+  s.addEventListener('touchend',e=>{
+    const dx=sx-e.changedTouches[0].clientX;
+    if(Math.abs(dx)>45) setRev(dx>0?(rIdx+1)%REVIEWS.length:(rIdx-1+REVIEWS.length)%REVIEWS.length);
+  });
+}
+function setRev(i){
+  rIdx=i;
+  document.getElementById('rSlides').style.transform=`translateX(-${i*100}%)`;
+  document.querySelectorAll('.rdot').forEach((d,j)=>d.classList.toggle('active',j===i));
+}
+
+// ── NEWSLETTER ──
+document.getElementById('nlForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const v=document.getElementById('nlEmail').value.trim();
+  const err=document.getElementById('nlErr');
+  err.textContent='';
+  if(!v||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent='Enter a valid email.';return;}
+  this.style.display='none';
+  document.getElementById('nlOk').style.display='block';
+});
+
+// ── CONTACT FORM ──
+document.getElementById('cForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const fs=[
+    {id:'cName',err:'eN',msg:'Name is required.'},
+    {id:'cEmail',err:'eE',msg:'Valid email required.',email:true},
+    {id:'cDest',err:'eD',msg:'Please select a destination.'},
+    {id:'cMsg',err:'eM',msg:'Message is required.'},
+  ];
+  let ok=true;
+  fs.forEach(f=>{
+    const el=document.getElementById(f.id);
+    const e2=document.getElementById(f.err);
+    e2.textContent=''; el.classList.remove('err');
+    const v=el.value.trim();
+    if(!v||(f.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))){
+      e2.textContent=f.msg; el.classList.add('err'); ok=false;
+    }
+  });
+  if(ok){
+    this.reset();
+    const s=document.getElementById('cOk');
+    s.style.display='block';
+    setTimeout(()=>s.style.display='none',5000);
+  }
+});
+
+// ── SEARCH ──
+document.getElementById('sinput').addEventListener('input',function(){
+  const q=this.value.trim().toLowerCase();
+  const r=document.getElementById('sres');
+  r.innerHTML='';
+  if(!q) return;
+  const hits=SEARCH_DATA.filter(d=>d.text.toLowerCase().includes(q)||d.sub.toLowerCase().includes(q));
+  if(!hits.length){r.innerHTML='<p class="s-none">No results. Try "Kerala" or "packing".</p>';return;}
+  hits.slice(0,5).forEach(h=>{
+    const el=document.createElement('div');
+    el.className='s-item';
+    const re=new RegExp(`(${q})`, 'gi');
+    el.innerHTML=`<strong>${h.text.replace(re,'<mark style="background:rgba(196,98,45,.15);border-radius:3px;padding:0 2px">$1</mark>')}</strong> <span style="color:var(--muted);font-size:.75rem">· ${h.sub}</span>`;
+    el.addEventListener('click',()=>{
+      document.getElementById('sinput').value='';
+      r.innerHTML='';
+      document.querySelector(h.sec)?.scrollIntoView({behavior:'smooth'});
+    });
+    r.appendChild(el);
+  });
+});
+document.getElementById('sfm').addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap')) document.getElementById('sres').innerHTML='';});
+
+// ── SCROLL OBSERVER ──
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('vis');obs.unobserve(en.target);}});
+},{threshold:0.1});
+function watchEls(){document.querySelectorAll('.fiu').forEach(el=>obs.observe(el));}
+
+// ── INIT ──
+renderDests();
+renderItin('golden');
+renderFood();
+renderGal();
+renderTips();
+renderRevs();
+watchEls();
+</script>
+</body>
+</html>
